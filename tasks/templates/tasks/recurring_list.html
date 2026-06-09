@@ -1,0 +1,205 @@
+{% extends 'base.html' %}
+{% block title %}Recurring Tasks{% endblock %}
+{% block nav_recurring %}active{% endblock %}
+
+{% block extra_styles %}
+.page-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 28px;
+}
+.page-header h1 {
+  font-family: var(--font-display);
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--text-primary);
+  letter-spacing: -0.5px;
+}
+.btn-add {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--accent);
+  color: #fff;
+  border: none;
+  border-radius: var(--radius-sm);
+  padding: 9px 18px;
+  font-family: var(--font-display);
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: opacity 0.2s, transform 0.1s;
+}
+.btn-add:hover { opacity: 0.9; transform: translateY(-1px); color: #fff; }
+
+.section-title {
+  font-family: var(--font-display);
+  font-size: 13px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--text-secondary);
+  margin: 28px 0 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.section-title::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+}
+
+.task-item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px 20px;
+  margin-bottom: 10px;
+  transition: border-color 0.15s;
+}
+.task-item:hover { border-color: rgba(108,99,255,0.3); }
+.task-item.done-period { opacity: 0.6; }
+
+.check-btn {
+  width: 22px; height: 22px;
+  border-radius: 50%;
+  border: 2px solid var(--border);
+  background: transparent;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  transition: all 0.15s;
+  flex-shrink: 0;
+  font-size: 11px;
+  color: transparent;
+}
+.check-btn:hover { border-color: var(--accent); }
+.check-btn.checked { background: var(--green); border-color: var(--green); color: #fff; }
+
+.task-body { flex: 1; min-width: 0; }
+.task-title {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin-bottom: 4px;
+}
+.task-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 99px;
+  font-size: 11px;
+  font-weight: 600;
+}
+.badge-daily   { background: rgba(108,99,255,0.15); color: var(--accent); }
+.badge-weekly  { background: rgba(255,209,102,0.12); color: var(--gold); }
+.badge-monthly { background: rgba(6,214,160,0.12); color: var(--green); }
+.badge-easy      { background: rgba(6,214,160,0.12);  color: var(--green); }
+.badge-medium    { background: rgba(255,209,102,0.12); color: var(--gold); }
+.badge-hard      { background: rgba(239,71,111,0.12);  color: var(--red); }
+.badge-very_hard { background: rgba(239,71,111,0.2);   color: var(--red); }
+.badge-xp      { background: var(--accent-dim); color: var(--accent); }
+.badge-category{ background: rgba(255,255,255,0.06); color: var(--text-secondary); }
+
+.task-actions { display: flex; gap: 6px; flex-shrink: 0; }
+.action-btn {
+  width: 32px; height: 32px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--text-secondary);
+  display: flex; align-items: center; justify-content: center;
+  text-decoration: none;
+  font-size: 14px;
+  transition: all 0.15s;
+  cursor: pointer;
+}
+.action-btn:hover { background: rgba(255,255,255,0.05); color: var(--text-primary); }
+.action-btn.del:hover { border-color: var(--red); color: var(--red); }
+
+.empty-state {
+  text-align: center;
+  padding: 60px 20px;
+  color: var(--text-secondary);
+}
+.empty-state .empty-icon { font-size: 48px; display: block; margin-bottom: 16px; }
+.empty-state h3 {
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin-bottom: 8px;
+}
+.empty-state p { font-size: 14px; margin-bottom: 20px; }
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1>📅 Recurring Tasks</h1>
+  <a href="{% url 'recurring_create' %}" class="btn-add">+ New Recurring</a>
+</div>
+
+{% if tasks %}
+
+  {% with daily=tasks|dictsort:"recurrence" %}
+
+  {% regroup tasks by recurrence as grouped_tasks %}
+  {% for group in grouped_tasks %}
+
+    <div class="section-title">
+      {% if group.grouper == 'daily' %}🌅 Daily
+      {% elif group.grouper == 'weekly' %}📆 Weekly
+      {% else %}🗓 Monthly{% endif %}
+    </div>
+
+    {% for task in group.list %}
+    <div class="task-item {% if task.is_done_this_period %}done-period{% endif %}">
+
+      <form method="post" action="{% url 'recurring_toggle' task.pk %}">
+        {% csrf_token %}
+        <button type="submit" class="check-btn {% if task.is_done_this_period %}checked{% endif %}">✓</button>
+      </form>
+
+      <div class="task-body">
+        <div class="task-title">{{ task.title }}</div>
+        <div class="task-meta">
+          <span class="badge badge-{{ task.recurrence }}">{{ task.get_recurrence_display }}</span>
+          <span class="badge badge-{{ task.difficulty }}">{{ task.get_difficulty_display }}</span>
+          <span class="badge badge-xp">⚡ {{ task.xp_reward }} XP</span>
+          {% if task.category %}
+          <span class="badge badge-category">{{ task.category.name }}</span>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="task-actions">
+        <a href="{% url 'recurring_update' task.pk %}" class="action-btn">✏️</a>
+        <a href="{% url 'recurring_delete' task.pk %}" class="action-btn del">🗑</a>
+      </div>
+
+    </div>
+    {% endfor %}
+
+  {% endfor %}
+  {% endwith %}
+
+{% else %}
+<div class="empty-state">
+  <span class="empty-icon">📅</span>
+  <h3>No recurring tasks yet</h3>
+  <p>Add tasks that repeat daily, weekly, or monthly.</p>
+  <a href="{% url 'recurring_create' %}" class="btn-add">+ Create Recurring Task</a>
+</div>
+{% endif %}
+{% endblock %}

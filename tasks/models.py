@@ -1,6 +1,9 @@
 from django.db import models
 from django.contrib.auth.models import User
 from django.utils import timezone
+from django.db.models.signals import post_save
+from django.dispatch import receiver
+
 
 # Create your models here.
 
@@ -42,15 +45,37 @@ class UserProfile(models.Model):
             self.best_streak = self.current_streak
         self.last_active_date = today
         self.save()
+@receiver(post_save, sender=User)
+def create_user_profile(sender, instance, created, **kwargs):
+    if created:
+        UserProfile.objects.create(user=instance)
+
+@receiver(post_save, sender=User)
+def save_user_profile(sender, instance, **kwargs):
+    if hasattr(instance, 'profile'):
+        instance.profile.save()
 
 
 class Habit(models.Model):
+    DIFFICULTY_CHOICES = [
+        ('easy', 'Easy (+10 XP)'),
+        ('medium', 'Medium (+20 XP)'),
+        ('hard', 'Hard (+50 XP)'),
+        ('very_hard', 'Very Hard (+100 XP)'),
+    ]
+
+    XP_MAP = {'easy': 10, 'medium': 20, 'hard': 50, 'very_hard': 100}
     user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='habits')
     category = models.ForeignKey(Category, on_delete=models.SET_NULL, null=True, blank=True, related_name='habits')
     title = models.CharField(max_length=200)
-    xp_reward = models.PositiveIntegerField(default=10)
+    difficulty = models.CharField(max_length=10, choices=DIFFICULTY_CHOICES, default='medium')
+    xp_reward = models.PositiveIntegerField(editable=False)
     is_active = models.BooleanField(default=True)
     created_at = models.DateTimeField(auto_now_add=True)
+
+    def save(self, *args, **kwargs):
+        self.xp_reward = self.XP_MAP.get(self.difficulty, 10)
+        super().save(*args, **kwargs)
 
     def __str__(self):
         return self.title
@@ -74,9 +99,9 @@ class HabitLog(models.Model):
     habit = models.ForeignKey(Habit, on_delete=models.CASCADE, related_name='logs')
     date = models.DateField(default=timezone.now)
     completed = models.BooleanField(default=False)
+    timestamp = models.DateTimeField(auto_now_add=True)
 
     class Meta:
-        unique_together = ['habit', 'date']
         ordering = ['-date']
 
     def __str__(self):

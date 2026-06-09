@@ -1,0 +1,152 @@
+{% extends 'base.html' %}
+{% block title %}Categories{% endblock %}
+{% block nav_categories %}active{% endblock %}
+
+{% block extra_styles %}
+.page-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 28px;
+}
+.page-header h1 {
+  font-family: var(--font-display);
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--text-primary);
+  letter-spacing: -0.5px;
+}
+.btn-add {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--accent);
+  color: #fff;
+  border: none;
+  border-radius: var(--radius-sm);
+  padding: 9px 18px;
+  font-family: var(--font-display);
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: opacity 0.2s, transform 0.1s;
+}
+.btn-add:hover { opacity: 0.9; transform: translateY(-1px); color: #fff; }
+
+.categories-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 14px;
+}
+
+.category-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  transition: border-color 0.15s;
+}
+.category-card:hover { border-color: rgba(108,99,255,0.3); }
+
+.category-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.color-dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.category-name {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.category-count {
+  font-size: 12px;
+  color: var(--text-secondary);
+  margin-top: 2px;
+}
+
+.category-actions {
+  display: flex;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.action-btn {
+  width: 30px; height: 30px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--text-secondary);
+  display: flex; align-items: center; justify-content: center;
+  text-decoration: none;
+  font-size: 13px;
+  transition: all 0.15s;
+  cursor: pointer;
+}
+.action-btn:hover { background: rgba(255,255,255,0.05); color: var(--text-primary); }
+.action-btn.del:hover { border-color: var(--red); color: var(--red); }
+
+.empty-state {
+  text-align: center;
+  padding: 60px 20px;
+  color: var(--text-secondary);
+}
+.empty-state .empty-icon { font-size: 48px; display: block; margin-bottom: 16px; }
+.empty-state h3 {
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin-bottom: 8px;
+}
+.empty-state p { font-size: 14px; margin-bottom: 20px; }
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1>🏷️ Categories</h1>
+  <a href="{% url 'category_create' %}" class="btn-add">+ New Category</a>
+</div>
+
+{% if categories %}
+<div class="categories-grid">
+  {% for category in categories %}
+  <div class="category-card">
+    <div class="category-left">
+      <div class="color-dot" style="background: {{ category.color }}"></div>
+      <div>
+        <div class="category-name">{{ category.name }}</div>
+        <div class="category-count">
+          {{ category.one_time_tasks.count }} tasks ·
+          {{ category.habits.count }} habits
+        </div>
+      </div>
+    </div>
+    <div class="category-actions">
+      <a href="{% url 'category_update' category.pk %}" class="action-btn">✏️</a>
+      <a href="{% url 'category_delete' category.pk %}" class="action-btn del">🗑</a>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<div class="empty-state">
+  <span class="empty-icon">🏷️</span>
+  <h3>No categories yet</h3>
+  <p>Create categories to organize your tasks and habits.</p>
+  <a href="{% url 'category_create' %}" class="btn-add">+ Create Category</a>
+</div>
+{% endif %}
+{% endblock %}

@@ -302,23 +302,26 @@
     </a>
 
     <div class="nav-section-label">Tasks</div>
-    <a href="#" class="nav-link-item {% block nav_habits %}{% endblock %}">
-      <span class="nav-icon">🔄</span> Habits
-    </a>
-    <a href="#" class="nav-link-item {% block nav_recurring %}{% endblock %}">
-      <span class="nav-icon">📅</span> Recurring
-    </a>
-    <a href="#" class="nav-link-item {% block nav_tasks %}{% endblock %}">
-      <span class="nav-icon">✅</span> One-time Tasks
-    </a>
+  <a href="{% url 'habit_list' %}" class="nav-link-item {% block nav_habits %}{% endblock %}">
+  <span class="nav-icon">🔄</span> Habits
+</a>
+<a href="{% url 'recurring_list' %}" class="nav-link-item {% block nav_recurring %}{% endblock %}">
+  <span class="nav-icon">📅</span> Recurring
+</a>
+<a href="{% url 'task_list' %}" class="nav-link-item {% block nav_tasks %}{% endblock %}">
+  <span class="nav-icon">✅</span> One-time Tasks
+</a>
+  <a href="{% url 'category_list' %}" class="nav-link-item {% block nav_categories %}{% endblock %}">
+  <span class="nav-icon">🏷️</span> Categories
+</a>
 
-    <div class="nav-section-label">Insights</div>
-    <a href="#" class="nav-link-item">
-      <span class="nav-icon">📊</span> Analytics
-    </a>
-    <a href="#" class="nav-link-item">
-      <span class="nav-icon">🏆</span> Achievements
-    </a>
+<div class="nav-section-label">Insights</div>
+<a href="#" class="nav-link-item">
+  <span class="nav-icon">📊</span> Analytics
+</a>
+<a href="#" class="nav-link-item">
+  <span class="nav-icon">🏆</span> Achievements
+</a>
   </nav>
 
   <div class="sidebar-footer">
