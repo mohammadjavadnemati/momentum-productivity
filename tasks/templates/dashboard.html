@@ -1,0 +1,146 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard{% endblock %}
+{% block nav_dashboard %}active{% endblock %}
+
+{% block extra_styles %}
+.page-header {
+  margin-bottom: 32px;
+}
+
+.page-header h1 {
+  font-family: var(--font-display);
+  font-size: 26px;
+  font-weight: 700;
+  color: var(--text-primary);
+  letter-spacing: -0.5px;
+}
+
+.page-header p {
+  font-size: 14px;
+  color: var(--text-secondary);
+  margin-top: 4px;
+}
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+  margin-bottom: 32px;
+}
+
+.stat-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px;
+  position: relative;
+  overflow: hidden;
+}
+
+.stat-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+}
+
+.stat-card.purple::before { background: linear-gradient(90deg, var(--accent), #a78bfa); }
+.stat-card.gold::before   { background: linear-gradient(90deg, var(--gold), #ffa500); }
+.stat-card.green::before  { background: linear-gradient(90deg, var(--green), #00b4d8); }
+.stat-card.red::before    { background: linear-gradient(90deg, var(--red), #ff6b6b); }
+
+.stat-label {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  color: var(--text-secondary);
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+
+.stat-value {
+  font-family: var(--font-display);
+  font-size: 32px;
+  font-weight: 700;
+  color: var(--text-primary);
+  line-height: 1;
+}
+
+.stat-value.purple { color: var(--accent); }
+.stat-value.gold   { color: var(--gold); }
+.stat-value.green  { color: var(--green); }
+.stat-value.red    { color: var(--red); }
+
+.stat-sub {
+  font-size: 12px;
+  color: var(--text-secondary);
+  margin-top: 6px;
+}
+
+.empty-state {
+  text-align: center;
+  padding: 60px 20px;
+  color: var(--text-secondary);
+}
+
+.empty-state .empty-icon {
+  font-size: 48px;
+  margin-bottom: 16px;
+  display: block;
+}
+
+.empty-state h3 {
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin-bottom: 8px;
+}
+
+.empty-state p {
+  font-size: 14px;
+  line-height: 1.6;
+  max-width: 300px;
+  margin: 0 auto;
+}
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1>Good {% now "G" as hour %}{% if hour < 12 %}morning{% elif hour < 18 %}afternoon{% else %}evening{% endif %}, {{ user.username }} 👋</h1>
+  <p>Here's your productivity overview for today.</p>
+</div>
+
+<!-- Stats -->
+<div class="stats-grid">
+  <div class="stat-card purple">
+    <div class="stat-label">Total XP</div>
+    <div class="stat-value purple">{{ user.profile.total_xp|default:"0" }}</div>
+    <div class="stat-sub">experience points</div>
+  </div>
+  <div class="stat-card gold">
+    <div class="stat-label">Current Streak</div>
+    <div class="stat-value gold">{{ user.profile.current_streak|default:"0" }}</div>
+    <div class="stat-sub">days in a row 🔥</div>
+  </div>
+  <div class="stat-card green">
+    <div class="stat-label">Best Streak</div>
+    <div class="stat-value green">{{ user.profile.best_streak|default:"0" }}</div>
+    <div class="stat-sub">personal record</div>
+  </div>
+  <div class="stat-card red">
+    <div class="stat-label">Achievements</div>
+    <div class="stat-value red">{{ user.achievements.count|default:"0" }}</div>
+    <div class="stat-sub">unlocked</div>
+  </div>
+</div>
+
+<!-- Placeholder for faz 6 -->
+<div class="card-dark">
+  <div class="empty-state">
+    <span class="empty-icon">⚡</span>
+    <h3>Dashboard coming in Phase 6</h3>
+    <p>Your habits, tasks, charts, and full productivity dashboard will live here.</p>
+  </div>
+</div>
+{% endblock %}

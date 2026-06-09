@@ -1,0 +1,312 @@
+{% extends 'base.html' %}
+{% block title %}Create Account{% endblock %}
+
+{% block auth_content %}
+<style>
+  :root {
+    --bg-base:    #0f1117;
+    --bg-card:    #1a1d2e;
+    --accent:     #6c63ff;
+    --accent-dim: rgba(108,99,255,0.15);
+    --gold:       #ffd166;
+    --green:      #06d6a0;
+    --red:        #ef476f;
+    --text-primary:   #e8e9f0;
+    --text-secondary: #8b8fa8;
+    --border:     rgba(255,255,255,0.07);
+    --font-display: 'Space Grotesk', sans-serif;
+    --font-body:    'Inter', sans-serif;
+    --radius:  12px;
+    --radius-sm: 8px;
+      .form-group input.error {
+  border-color: var(--red);
+  box-shadow: 0 0 0 3px rgba(239,71,111,0.15);
+}
+  }
+
+  body { background: var(--bg-base); font-family: var(--font-body); }
+
+  .auth-wrap {
+    min-height: 100vh;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .auth-left {
+    background: linear-gradient(135deg, #0f1117 0%, #1a1230 50%, #0f1117 100%);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 60px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .auth-left::before {
+    content: '';
+    position: absolute;
+    width: 400px; height: 400px;
+    background: radial-gradient(circle, rgba(6,214,160,0.15) 0%, transparent 70%);
+    top: -100px; right: -100px;
+  }
+
+  .auth-left::after {
+    content: '';
+    position: absolute;
+    width: 300px; height: 300px;
+    background: radial-gradient(circle, rgba(108,99,255,0.2) 0%, transparent 70%);
+    bottom: -80px; left: -80px;
+  }
+
+  .auth-brand {
+    font-family: var(--font-display);
+    font-size: 32px;
+    font-weight: 700;
+    color: #fff;
+    letter-spacing: -1px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .auth-brand span { color: var(--accent); }
+
+  .auth-tagline {
+    font-size: 15px;
+    color: var(--text-secondary);
+    margin-top: 12px;
+    line-height: 1.6;
+    max-width: 340px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .step-list {
+    margin-top: 48px;
+    list-style: none;
+    position: relative;
+    z-index: 1;
+  }
+
+  .step-list li {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    margin-bottom: 24px;
+  }
+
+  .step-num {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: var(--accent-dim);
+    border: 1px solid rgba(108,99,255,0.4);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-display);
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--accent);
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  .step-text strong {
+    display: block;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: 2px;
+  }
+
+  .step-text span {
+    font-size: 13px;
+    color: var(--text-secondary);
+    line-height: 1.5;
+  }
+
+  .auth-right {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 60px 40px;
+    background: var(--bg-base);
+  }
+
+  .auth-form-box {
+    width: 100%;
+    max-width: 400px;
+  }
+
+  .auth-form-box h2 {
+    font-family: var(--font-display);
+    font-size: 26px;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-bottom: 6px;
+  }
+
+  .auth-form-box .sub {
+    font-size: 14px;
+    color: var(--text-secondary);
+    margin-bottom: 32px;
+  }
+
+  .form-group { margin-bottom: 18px; }
+
+  .form-group label {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--text-secondary);
+    margin-bottom: 7px;
+  }
+
+  .form-group input {
+    width: 100%;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 11px 14px;
+    color: var(--text-primary);
+    font-family: var(--font-body);
+    font-size: 14px;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    outline: none;
+  }
+
+  .form-group input:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(108,99,255,0.15);
+  }
+
+  .form-group input::placeholder { color: var(--text-secondary); }
+
+  .field-error {
+    font-size: 12px;
+    color: var(--red);
+    margin-top: 5px;
+  }
+
+  .field-hint {
+    font-size: 11px;
+    color: var(--text-secondary);
+    margin-top: 5px;
+    line-height: 1.4;
+  }
+
+  .btn-primary-custom {
+    width: 100%;
+    background: linear-gradient(135deg, var(--accent), #a78bfa);
+    color: #fff;
+    border: none;
+    border-radius: var(--radius-sm);
+    padding: 12px;
+    font-family: var(--font-display);
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: opacity 0.2s, transform 0.1s;
+    margin-top: 8px;
+  }
+
+  .btn-primary-custom:hover { opacity: 0.9; transform: translateY(-1px); }
+  .btn-primary-custom:active { transform: translateY(0); }
+
+  .auth-switch {
+    text-align: center;
+    margin-top: 24px;
+    font-size: 13px;
+    color: var(--text-secondary);
+  }
+
+  .auth-switch a {
+    color: var(--accent);
+    text-decoration: none;
+    font-weight: 600;
+  }
+
+  .auth-switch a:hover { text-decoration: underline; }
+
+  .divider {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 24px 0;
+  }
+
+  .terms-note {
+    text-align: center;
+    font-size: 11px;
+    color: var(--text-secondary);
+    margin-top: 16px;
+    line-height: 1.5;
+  }
+</style>
+
+<div class="auth-wrap">
+  <div class="auth-left">
+    <div class="auth-brand">Mo<span>men</span>tum</div>
+    <p class="auth-tagline">
+      Start building better habits today. It takes 2 minutes to set up, and a lifetime to benefit from.
+    </p>
+    <ul class="step-list">
+      <li>
+        <div class="step-num">1</div>
+        <div class="step-text">
+          <strong>Create your account</strong>
+          <span>Just a username, email, and password — no credit card needed.</span>
+        </div>
+      </li>
+      <li>
+        <div class="step-num">2</div>
+        <div class="step-text">
+          <strong>Set up your first habits</strong>
+          <span>Add the daily routines you want to track and build.</span>
+        </div>
+      </li>
+      <li>
+        <div class="step-num">3</div>
+        <div class="step-text">
+          <strong>Earn XP and keep your streak</strong>
+          <span>Complete tasks every day to build an unbreakable momentum.</span>
+        </div>
+      </li>
+    </ul>
+  </div>
+
+  <div class="auth-right">
+    <div class="auth-form-box">
+      <h2>Create your account</h2>
+      <p class="sub">Free forever. No credit card required.</p>
+
+      <form method="post">
+        {% csrf_token %}
+        {% for field in form %}
+<div class="form-group">
+  <label>{{ field.label }}</label>
+  {{ field }}
+  {% if field.errors %}
+  <div class="field-error">⚠️ {{ field.errors.0 }}</div>
+  {% endif %}
+  {% if field.help_text %}
+  <div class="field-hint">{{ field.help_text }}</div>
+  {% endif %}
+</div>
+{% endfor %}
+
+        <button class="btn-primary-custom" type="submit">Get Started →</button>
+      </form>
+
+      <p class="terms-note">By creating an account, you agree to build better habits and actually stick to them.</p>
+
+      <hr class="divider">
+
+      <div class="auth-switch">
+        Already have an account? <a href="{% url 'login' %}">Sign in</a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
