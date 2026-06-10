@@ -29,9 +29,11 @@ urlpatterns = [
     path('recurring/<int:pk>/delete/', views.recurring_delete, name='recurring_delete'),
     path('recurring/<int:pk>/toggle/', views.recurring_toggle, name='recurring_toggle'),
 # Category
-    path('categories/',                views.category_list,   name='category_list'),
-    path('categories/create/',         views.category_create, name='category_create'),
-    path('categories/<int:pk>/edit/',  views.category_update, name='category_update'),
+    path('categories/', views.category_list, name='category_list'),
+    path('categories/create/', views.category_create, name='category_create'),
+    path('categories/<int:pk>/edit/', views.category_update, name='category_update'),
     path('categories/<int:pk>/delete/',views.category_delete, name='category_delete'),
+    path('analytics/', views.analytics_view, name='analytics'),
+    path('achievements/', views.achievements_view, name='achievements'),
 ]
 

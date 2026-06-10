@@ -316,10 +316,10 @@
 </a>
 
 <div class="nav-section-label">Insights</div>
-<a href="#" class="nav-link-item">
+<<a href="{% url 'analytics' %}" class="nav-link-item {% block nav_analytics %}{% endblock %}">
   <span class="nav-icon">📊</span> Analytics
 </a>
-<a href="#" class="nav-link-item">
+<a href="{% url 'achievements' %}" class="nav-link-item {% block nav_achievements %}{% endblock %}">
   <span class="nav-icon">🏆</span> Achievements
 </a>
   </nav>

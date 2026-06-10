@@ -1,0 +1,134 @@
+{% extends 'base.html' %}
+{% block title %}Achievements{% endblock %}
+{% block nav_achievements %}active{% endblock %}
+
+{% block extra_styles %}
+.page-header { margin-bottom: 28px; }
+.page-header h1 {
+  font-family: var(--font-display);
+  font-size: 24px; font-weight: 700;
+  color: var(--text-primary); letter-spacing: -0.5px;
+}
+.page-header p { font-size: 14px; color: var(--text-secondary); margin-top: 4px; }
+
+.progress-bar-wrap {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px 24px;
+  margin-bottom: 28px;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+.progress-label {
+  font-family: var(--font-display);
+  font-size: 28px; font-weight: 700;
+  color: var(--gold); white-space: nowrap;
+}
+.progress-label span { font-size: 15px; color: var(--text-secondary); font-weight: 400; }
+.progress-track {
+  flex: 1; height: 8px;
+  background: rgba(255,255,255,0.08);
+  border-radius: 99px; overflow: hidden;
+}
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--gold), #ffa500);
+  border-radius: 99px;
+  transition: width 0.8s ease;
+}
+
+.ach-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 14px;
+}
+
+.ach-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px;
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  transition: border-color 0.15s, transform 0.15s;
+  position: relative;
+  overflow: hidden;
+}
+.ach-card.earned {
+  border-color: rgba(255,209,102,0.3);
+}
+.ach-card.earned::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0; height: 2px;
+  background: linear-gradient(90deg, var(--gold), #ffa500);
+}
+.ach-card.locked { opacity: 0.45; }
+.ach-card:hover { transform: translateY(-2px); }
+
+.ach-emoji {
+  font-size: 32px; flex-shrink: 0;
+  filter: grayscale(0);
+}
+.ach-card.locked .ach-emoji { filter: grayscale(1); }
+
+.ach-body {}
+.ach-card-title {
+  font-family: var(--font-display);
+  font-size: 15px; font-weight: 700;
+  color: var(--text-primary); margin-bottom: 4px;
+}
+.ach-card-desc {
+  font-size: 13px; color: var(--text-secondary);
+  line-height: 1.4;
+}
+.ach-card-date {
+  font-size: 11px; color: var(--gold);
+  margin-top: 8px; font-weight: 600;
+}
+.ach-locked-label {
+  font-size: 11px; color: var(--text-secondary);
+  margin-top: 8px;
+}
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1>🏆 Achievements</h1>
+  <p>Unlock achievements by completing tasks, building streaks, and earning XP.</p>
+</div>
+
+<!-- Progress bar -->
+<div class="progress-bar-wrap">
+  <div class="progress-label">
+    {{ earned_count }}<span> / {{ total }}</span>
+  </div>
+  <div class="progress-track">
+    <div class="progress-fill" style="width: {% widthratio earned_count total 100 %}%"></div>
+  </div>
+  <div style="font-size:13px; color:var(--text-secondary); white-space:nowrap;">
+    {{ earned_count }} unlocked
+  </div>
+</div>
+
+<!-- Grid -->
+<div class="ach-grid">
+  {% for ach in achievements %}
+  <div class="ach-card {% if ach.earned %}earned{% else %}locked{% endif %}">
+    <div class="ach-emoji">{{ ach.title|slice:":2" }}</div>
+    <div class="ach-body">
+      <div class="ach-card-title">{{ ach.title|slice:"2:" }}</div>
+      <div class="ach-card-desc">{{ ach.desc }}</div>
+      {% if ach.earned %}
+      <div class="ach-card-date">✓ Earned {{ ach.earned_at|date:"M d, Y" }}</div>
+      {% else %}
+      <div class="ach-locked-label">🔒 Not yet unlocked</div>
+      {% endif %}
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

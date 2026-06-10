@@ -1,0 +1,220 @@
+{% extends 'base.html' %}
+{% block title %}Analytics{% endblock %}
+{% block nav_analytics %}active{% endblock %}
+
+{% block extra_styles %}
+.page-header { margin-bottom: 28px; }
+.page-header h1 {
+  font-family: var(--font-display);
+  font-size: 24px; font-weight: 700;
+  color: var(--text-primary); letter-spacing: -0.5px;
+}
+.page-header p { font-size: 14px; color: var(--text-secondary); margin-top: 4px; }
+
+.charts-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px; margin-bottom: 20px;
+}
+.chart-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px;
+}
+.chart-card.full { grid-column: 1 / -1; }
+.chart-title {
+  font-family: var(--font-display);
+  font-size: 14px; font-weight: 600;
+  color: var(--text-primary); margin-bottom: 16px;
+}
+.chart-wrap { position: relative; height: 220px; }
+.chart-wrap.tall { height: 280px; }
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1>📊 Analytics</h1>
+  <p>Your productivity trends over the last 30 days.</p>
+</div>
+
+<div class="charts-grid">
+
+  <!-- XP over time -->
+  <div class="chart-card full">
+    <div class="chart-title">⚡ XP Earned — Last 30 Days</div>
+    <div class="chart-wrap tall">
+      <canvas id="xpChart"></canvas>
+    </div>
+  </div>
+
+  <!-- Tasks completed -->
+  <div class="chart-card">
+    <div class="chart-title">✅ Tasks Completed per Day</div>
+    <div class="chart-wrap">
+      <canvas id="taskChart"></canvas>
+    </div>
+  </div>
+
+  <!-- Habit logs -->
+  <div class="chart-card">
+    <div class="chart-title">🔄 Habit Logs per Day</div>
+    <div class="chart-wrap">
+      <canvas id="habitChart"></canvas>
+    </div>
+  </div>
+
+  <!-- Category distribution -->
+  <div class="chart-card">
+    <div class="chart-title">🏷️ Tasks by Category</div>
+    <div class="chart-wrap">
+      <canvas id="catChart"></canvas>
+    </div>
+  </div>
+
+  <!-- Difficulty distribution -->
+  <div class="chart-card">
+    <div class="chart-title">💪 Tasks by Difficulty</div>
+    <div class="chart-wrap">
+      <canvas id="diffChart"></canvas>
+    </div>
+  </div>
+
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+const labels    = {{ labels|safe }};
+const xpData    = {{ xp_data|safe }};
+const taskData  = {{ task_data|safe }};
+const habitData = {{ habit_data|safe }};
+const catLabels = {{ cat_labels|safe }};
+const catData   = {{ cat_data|safe }};
+const diffLabels= {{ diff_labels|safe }};
+const diffData  = {{ diff_data|safe }};
+
+const gridColor  = 'rgba(255,255,255,0.06)';
+const textColor  = '#8b8fa8';
+const accent     = '#6c63ff';
+const gold       = '#ffd166';
+const green      = '#06d6a0';
+const red        = '#ef476f';
+
+Chart.defaults.color = textColor;
+Chart.defaults.font.family = "'Inter', sans-serif";
+Chart.defaults.font.size   = 12;
+
+const baseOptions = {
+  responsive: true,
+  maintainAspectRatio: false,
+  plugins: { legend: { display: false } },
+  scales: {
+    x: { grid: { color: gridColor }, ticks: { maxTicksLimit: 8 } },
+    y: { grid: { color: gridColor }, beginAtZero: true },
+  },
+};
+
+// XP Chart
+new Chart(document.getElementById('xpChart'), {
+  type: 'line',
+  data: {
+    labels,
+    datasets: [{
+      data: xpData,
+      borderColor: accent,
+      backgroundColor: 'rgba(108,99,255,0.08)',
+      borderWidth: 2,
+      fill: true,
+      tension: 0.4,
+      pointRadius: 3,
+      pointBackgroundColor: accent,
+    }]
+  },
+  options: { ...baseOptions, plugins: { legend: { display: false } } },
+});
+
+// Task Chart
+new Chart(document.getElementById('taskChart'), {
+  type: 'bar',
+  data: {
+    labels,
+    datasets: [{
+      data: taskData,
+      backgroundColor: 'rgba(6,214,160,0.5)',
+      borderColor: green,
+      borderWidth: 1,
+      borderRadius: 4,
+    }]
+  },
+  options: baseOptions,
+});
+
+// Habit Chart
+new Chart(document.getElementById('habitChart'), {
+  type: 'bar',
+  data: {
+    labels,
+    datasets: [{
+      data: habitData,
+      backgroundColor: 'rgba(255,209,102,0.5)',
+      borderColor: gold,
+      borderWidth: 1,
+      borderRadius: 4,
+    }]
+  },
+  options: baseOptions,
+});
+
+// Category Doughnut
+new Chart(document.getElementById('catChart'), {
+  type: 'doughnut',
+  data: {
+    labels: catLabels.length ? catLabels : ['No data'],
+    datasets: [{
+      data: catData.length ? catData : [1],
+      backgroundColor: [accent, gold, green, red, '#a78bfa', '#00b4d8'],
+      borderWidth: 0,
+    }]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: {
+      legend: {
+        display: true,
+        position: 'right',
+        labels: { color: textColor, padding: 12, font: { size: 12 } }
+      }
+    },
+    cutout: '65%',
+  },
+});
+
+// Difficulty Doughnut
+new Chart(document.getElementById('diffChart'), {
+  type: 'doughnut',
+  data: {
+    labels: diffLabels.length ? diffLabels : ['No data'],
+    datasets: [{
+      data: diffData.length ? diffData : [1],
+      backgroundColor: [green, gold, red, '#ff4444'],
+      borderWidth: 0,
+    }]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: {
+      legend: {
+        display: true,
+        position: 'right',
+        labels: { color: textColor, padding: 12, font: { size: 12 } }
+      }
+    },
+    cutout: '65%',
+  },
+});
+</script>
+{% endblock %}

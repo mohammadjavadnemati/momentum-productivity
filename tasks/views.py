@@ -6,6 +6,10 @@ from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib import messages
 from django.utils import timezone
 from .achievements import check_achievements
+from django.db.models import Count, Sum
+from django.db.models.functions import TruncDate
+import json
+
 
 # Create your views here.
 
@@ -316,3 +320,146 @@ def category_delete(request, pk):
         messages.success(request, 'Category deleted.')
         return redirect('category_list')
     return render(request, 'tasks/confirm_delete.html', {'object': category, 'type': 'Category'})
+
+
+
+
+
+@login_required
+def dashboard_view(request):
+    today   = timezone.now().date()
+    profile = request.user.profile
+
+    total_tasks = OneTimeTask.objects.filter(user=request.user, is_done=True).count()
+    pending_tasks = OneTimeTask.objects.filter(user=request.user, is_done=False).count()
+    total_habits = Habit.objects.filter(user=request.user, is_active=True).count()
+    habits_today = sum(1 for h in Habit.objects.filter(user=request.user, is_active=True) if h.is_done_today())
+
+    todays_tasks = OneTimeTask.objects.filter(user=request.user, is_done=False, due_date=today)
+
+    habits = Habit.objects.filter(user=request.user, is_active=True)
+
+    daily_recurring = RecurringTask.objects.filter(user=request.user, is_active=True, recurrence='daily')
+
+    recent_achievements = request.user.achievements.order_by('-earned_at')[:3]
+
+    context = {
+        'profile': profile,
+        'total_tasks': total_tasks,
+        'pending_tasks': pending_tasks,
+        'total_habits': total_habits,
+        'habits_today': habits_today,
+        'todays_tasks': todays_tasks,
+        'habits': habits,
+        'daily_recurring': daily_recurring,
+        'recent_achievements': recent_achievements,
+        'today': today,
+    }
+    return render(request, 'dashboard.html', context)
+
+
+@login_required
+def analytics_view(request):
+    today = timezone.now().date()
+    week_ago  = today - timezone.timedelta(days=6)
+    month_ago = today - timezone.timedelta(days=29)
+
+    task_xp = (
+        OneTimeTask.objects
+        .filter(user=request.user, is_done=True, completed_at__date__gte=month_ago)
+        .annotate(day=TruncDate('completed_at'))
+        .values('day')
+        .annotate(xp=Sum('xp_reward'))
+        .order_by('day')
+    )
+
+    task_counts = (
+        OneTimeTask.objects
+        .filter(user=request.user, is_done=True, completed_at__date__gte=month_ago)
+        .annotate(day=TruncDate('completed_at'))
+        .values('day')
+        .annotate(count=Count('id'))
+        .order_by('day')
+    )
+
+    habit_counts = (
+        HabitLog.objects
+        .filter(habit__user=request.user, date__gte=month_ago)
+        .values('date')
+        .annotate(count=Count('id'))
+        .order_by('date')
+    )
+
+    category_dist = (
+        OneTimeTask.objects
+        .filter(user=request.user, is_done=True, category__isnull=False)
+        .values('category__name')
+        .annotate(count=Count('id'))
+        .order_by('-count')
+    )
+
+    difficulty_dist = (
+        OneTimeTask.objects
+        .filter(user=request.user, is_done=True)
+        .values('difficulty')
+        .annotate(count=Count('id'))
+    )
+
+    def make_daily_labels(days=30):
+        return [(today - timezone.timedelta(days=i)).strftime('%b %d') for i in range(days-1, -1, -1)]
+
+    def fill_daily(queryset, key, value_key, days=30):
+        mapping = {str(item[key]): item[value_key] for item in queryset}
+        result  = []
+        for i in range(days-1, -1, -1):
+            day = today - timezone.timedelta(days=i)
+            result.append(mapping.get(str(day), 0))
+        return result
+
+    labels = make_daily_labels(30)
+    xp_data = fill_daily(task_xp,     'day',  'xp')
+    task_data = fill_daily(task_counts,  'day',  'count')
+    habit_data = fill_daily(habit_counts, 'date', 'count')
+
+    cat_labels = [item['category__name'] for item in category_dist]
+    cat_data = [item['count']          for item in category_dist]
+
+    diff_map = {'easy': 'Easy', 'medium': 'Medium', 'hard': 'Hard', 'very_hard': 'Very Hard'}
+    diff_labels = [diff_map.get(item['difficulty'], item['difficulty']) for item in difficulty_dist]
+    diff_data = [item['count'] for item in difficulty_dist]
+
+    context = {
+        'labels': json.dumps(labels),
+        'xp_data': json.dumps(xp_data),
+        'task_data': json.dumps(task_data),
+        'habit_data': json.dumps(habit_data),
+        'cat_labels': json.dumps(cat_labels),
+        'cat_data': json.dumps(cat_data),
+        'diff_labels': json.dumps(diff_labels),
+        'diff_data': json.dumps(diff_data),
+        'total_xp': request.user.profile.total_xp,
+    }
+    return render(request, 'tasks/analytics.html', context)
+
+
+@login_required
+def achievements_view(request):
+    from .achievements import ACHIEVEMENTS
+    earned = {a.key: a for a in request.user.achievements.all()}
+
+    achievement_list = []
+    for ach in ACHIEVEMENTS:
+        achievement_list.append({
+            'key':      ach['key'],
+            'title':    ach['title'],
+            'desc':     ach['desc'],
+            'earned':   ach['key'] in earned,
+            'earned_at': earned[ach['key']].earned_at if ach['key'] in earned else None,
+        })
+
+    context = {
+        'achievements': achievement_list,
+        'total':        len(ACHIEVEMENTS),
+        'earned_count': len(earned),
+    }
+    return render(request, 'tasks/achievements.html', context)

@@ -7,12 +7,8 @@
     <list default="true" id="e9cfd428-2c56-4ee7-89a2-2747afd59ab2" name="Changes" comment="">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/db.sqlite3" beforeDir="false" afterPath="$PROJECT_DIR$/db.sqlite3" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/task_manager/settings.py" beforeDir="false" afterPath="$PROJECT_DIR$/task_manager/settings.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/tasks/forms.py" beforeDir="false" afterPath="$PROJECT_DIR$/tasks/forms.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/tasks/models.py" beforeDir="false" afterPath="$PROJECT_DIR$/tasks/models.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/tasks/templates/tasks/habit_list.html" beforeDir="false" afterPath="$PROJECT_DIR$/tasks/templates/tasks/habit_list.html" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/tasks/templates/tasks/recurring_list.html" beforeDir="false" afterPath="$PROJECT_DIR$/tasks/templates/tasks/recurring_list.html" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/tasks/templates/tasks/task_list.html" beforeDir="false" afterPath="$PROJECT_DIR$/tasks/templates/tasks/task_list.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/tasks/templates/base.html" beforeDir="false" afterPath="$PROJECT_DIR$/tasks/templates/base.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/tasks/templates/dashboard.html" beforeDir="false" />
       <change beforePath="$PROJECT_DIR$/tasks/urls.py" beforeDir="false" afterPath="$PROJECT_DIR$/tasks/urls.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/tasks/views.py" beforeDir="false" afterPath="$PROJECT_DIR$/tasks/views.py" afterDir="false" />
     </list>
@@ -55,6 +51,7 @@
     "django.template.preview.state": "SHOW_EDITOR_AND_PREVIEW",
     "git-widget-placeholder": "master",
     "ignore.virus.scanning.warn.message": "true",
+    "last_opened_file_path": "C:/Users/injakala/Desktop/task_manager/tasks/templates/tasks",
     "node.js.detected.package.eslint": "true",
     "node.js.detected.package.tslint": "true",
     "node.js.selected.package.eslint": "(autodetect)",
@@ -64,6 +61,10 @@
   }
 }]]></component>
   <component name="RecentsManager">
+    <key name="CopyFile.RECENT_KEYS">
+      <recent name="C:\Users\injakala\Desktop\task_manager\tasks\templates\tasks" />
+      <recent name="C:\Users\injakala\Desktop\task_manager\tasks" />
+    </key>
     <key name="MoveFile.RECENT_KEYS">
       <recent name="C:\Users\injakala\Desktop\task_manager\tasks\templates" />
       <recent name="C:\Users\injakala\Desktop\task_manager\tasks" />
@@ -113,7 +114,7 @@
       <option name="presentableId" value="Default" />
       <updated>1780911179834</updated>
       <workItem from="1780911202239" duration="19599000" />
-      <workItem from="1781070581956" duration="4129000" />
+      <workItem from="1781070581956" duration="5169000" />
     </task>
     <task id="LOCAL-00001" summary="first phase: tasks app">
       <option name="closed" value="true" />
