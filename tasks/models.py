@@ -80,18 +80,20 @@ class Habit(models.Model):
     def __str__(self):
         return self.title
 
-    def is_done_today(self):
+    def times_today(self):
         today = timezone.now().date()
-        return self.logs.filter(date=today, completed=True).exists()
+        return self.logs.filter(date=today).count()
+
+    def is_done_today(self):
+        return self.times_today() > 0
 
     def current_streak(self):
         streak = 0
         day = timezone.now().date()
-        while self.logs.filter(date=day, completed=True).exists():
+        while self.logs.filter(date=day).exists():
             streak += 1
             day -= timezone.timedelta(days=1)
         return streak
-
     class Meta:
         ordering = ['title']
 

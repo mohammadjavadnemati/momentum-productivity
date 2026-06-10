@@ -1,14 +1,11 @@
-from django.shortcuts import render
-from django.shortcuts import render, redirect
 from django.contrib.auth import login, logout
 from django.contrib.auth.decorators import login_required
-from .forms import RegisterForm
-from .forms import RegisterForm, OneTimeTaskForm, HabitForm, RecurringTaskForm, CategoryForm
+from .forms import RegisterForm, OneTimeTaskForm, HabitForm, RecurringTaskForm, CategoryForm, TaskFilterForm, HabitFilterForm, RecurringFilterForm
 from .models import OneTimeTask, Habit, HabitLog, RecurringTask, RecurringTaskLog, Category
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib import messages
 from django.utils import timezone
-
+from .achievements import check_achievements
 
 # Create your views here.
 
@@ -39,12 +36,30 @@ def dashboard_view(request):
 
 @login_required
 def task_list(request):
-    status = request.GET.get('status', '')
-    tasks  = OneTimeTask.objects.filter(user=request.user)
-    if status in ['todo', 'done']:
-        tasks = tasks.filter(is_done=(status == 'done'))
-    return render(request, 'tasks/task_list.html', {'tasks': tasks, 'status': status})
+    tasks      = OneTimeTask.objects.filter(user=request.user)
+    filter_form = TaskFilterForm(request.user, request.GET)
 
+    if filter_form.is_valid():
+        search     = filter_form.cleaned_data.get('search')
+        status     = filter_form.cleaned_data.get('status')
+        difficulty = filter_form.cleaned_data.get('difficulty')
+        category   = filter_form.cleaned_data.get('category')
+
+        if search:
+            tasks = tasks.filter(title__icontains=search)
+        if status == 'done':
+            tasks = tasks.filter(is_done=True)
+        elif status == 'todo':
+            tasks = tasks.filter(is_done=False)
+        if difficulty:
+            tasks = tasks.filter(difficulty=difficulty)
+        if category:
+            tasks = tasks.filter(category=category)
+
+    return render(request, 'tasks/task_list.html', {
+        'tasks':       tasks,
+        'filter_form': filter_form,
+    })
 
 @login_required
 def task_create(request):
@@ -91,6 +106,9 @@ def task_toggle(request, pk):
             profile = request.user.profile
             profile.add_xp(task.xp_reward)
             profile.update_streak()
+            new_achievements = check_achievements(request.user)
+            for ach in new_achievements:
+                messages.success(request, f'🏆 Achievement unlocked: {ach["title"]}!')
             messages.success(request, f'+{task.xp_reward} XP earned! 🎉')
 
     return redirect('task_list')
@@ -99,8 +117,35 @@ def task_toggle(request, pk):
 
 @login_required
 def habit_list(request):
-    habits = Habit.objects.filter(user=request.user, is_active=True)
-    return render(request, 'tasks/habit_list.html', {'habits': habits})
+    habits      = Habit.objects.filter(user=request.user, is_active=True)
+    filter_form = HabitFilterForm(request.user, request.GET)
+
+    if filter_form.is_valid():
+        search     = filter_form.cleaned_data.get('search')
+        difficulty = filter_form.cleaned_data.get('difficulty')
+        category   = filter_form.cleaned_data.get('category')
+        done_today = filter_form.cleaned_data.get('done_today')
+
+        if search:
+            habits = habits.filter(title__icontains=search)
+        if difficulty:
+            habits = habits.filter(difficulty=difficulty)
+        if category:
+            habits = habits.filter(category=category)
+        if done_today == 'yes':
+            from django.utils import timezone
+            today = timezone.now().date()
+            habits = habits.filter(logs__date=today, logs__completed=True)
+        elif done_today == 'no':
+            from django.utils import timezone
+            today = timezone.now().date()
+            habits = habits.exclude(logs__date=today, logs__completed=True)
+
+    return render(request, 'tasks/habit_list.html', {
+        'habits':      habits,
+        'filter_form': filter_form,
+    })
+
 
 
 @login_required
@@ -140,11 +185,16 @@ def habit_delete(request, pk):
 @login_required
 def habit_log_toggle(request, pk):
     habit = get_object_or_404(Habit, pk=pk, user=request.user)
+    if request.method == 'POST':
+        HabitLog.objects.create(habit=habit, date=timezone.now().date(), completed=True)
 
-    HabitLog.objects.create(habit=habit)
+        request.user.profile.add_xp(habit.xp_reward)
+        request.user.profile.update_streak()
 
-    request.user.profile.add_xp(habit.xp_reward)
-    request.user.profile.update_streak()
+        new_achievements = check_achievements(request.user)
+        for ach in new_achievements:
+            messages.success(request, f'🏆 Achievement unlocked: {ach["title"]}!')
+        messages.success(request, f'+{habit.xp_reward} XP earned! 🔥')
 
     return redirect('habit_list')
 
@@ -152,8 +202,28 @@ def habit_log_toggle(request, pk):
 
 @login_required
 def recurring_list(request):
-    tasks = RecurringTask.objects.filter(user=request.user, is_active=True)
-    return render(request, 'tasks/recurring_list.html', {'tasks': tasks})
+    tasks       = RecurringTask.objects.filter(user=request.user, is_active=True)
+    filter_form = RecurringFilterForm(request.user, request.GET)
+
+    if filter_form.is_valid():
+        search     = filter_form.cleaned_data.get('search')
+        recurrence = filter_form.cleaned_data.get('recurrence')
+        difficulty = filter_form.cleaned_data.get('difficulty')
+        category   = filter_form.cleaned_data.get('category')
+
+        if search:
+            tasks = tasks.filter(title__icontains=search)
+        if recurrence:
+            tasks = tasks.filter(recurrence=recurrence)
+        if difficulty:
+            tasks = tasks.filter(difficulty=difficulty)
+        if category:
+            tasks = tasks.filter(category=category)
+
+    return render(request, 'tasks/recurring_list.html', {
+        'tasks':       tasks,
+        'filter_form': filter_form,
+    })
 
 
 @login_required
@@ -203,6 +273,9 @@ def recurring_toggle(request, pk):
         if log.completed:
             request.user.profile.add_xp(task.xp_reward)
             request.user.profile.update_streak()
+            new_achievements = check_achievements(request.user)
+            for ach in new_achievements:
+                messages.success(request, f'🏆 Achievement unlocked: {ach["title"]}!')
             messages.success(request, f'+{task.xp_reward} XP earned!')
 
     return redirect('recurring_list')

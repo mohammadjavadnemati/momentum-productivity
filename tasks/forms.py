@@ -78,5 +78,63 @@ class RecurringTaskForm(forms.ModelForm):
         self.fields['category'].required = False
 
 
+class TaskFilterForm(forms.Form):
+    search = forms.CharField(required=False, widget=forms.TextInput(attrs={'placeholder': 'Search tasks...'}))
+    status = forms.ChoiceField(required=False, choices=[
+        ('', 'All'),
+        ('todo', 'To Do'),
+        ('done', 'Done'),
+    ])
+    difficulty = forms.ChoiceField(required=False, choices=[
+        ('', 'All difficulties'),
+        ('easy', 'Easy'),
+        ('medium', 'Medium'),
+        ('hard', 'Hard'),
+        ('very_hard', 'Very Hard'),
+    ])
+    category = forms.ModelChoiceField(required=False, queryset=Category.objects.none(), empty_label='All categories')
 
+    def __init__(self, user, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields['category'].queryset = Category.objects.filter(user=user)
+class HabitFilterForm(forms.Form):
+    search     = forms.CharField(required=False, widget=forms.TextInput(attrs={'placeholder': 'Search habits...'}))
+    difficulty = forms.ChoiceField(required=False, choices=[
+        ('', 'All difficulties'),
+        ('easy',      'Easy'),
+        ('medium',    'Medium'),
+        ('hard',      'Hard'),
+        ('very_hard', 'Very Hard'),
+    ])
+    category = forms.ModelChoiceField(required=False, queryset=Category.objects.none(), empty_label='All categories')
+    done_today = forms.ChoiceField(required=False, choices=[
+        ('', 'All'),
+        ('yes', 'Done today'),
+        ('no',  'Not done today'),
+    ])
+
+    def __init__(self, user, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields['category'].queryset = Category.objects.filter(user=user)
+
+class RecurringFilterForm(forms.Form):
+    search     = forms.CharField(required=False, widget=forms.TextInput(attrs={'placeholder': 'Search recurring tasks...'}))
+    recurrence = forms.ChoiceField(required=False, choices=[
+        ('', 'All'),
+        ('daily',   'Daily'),
+        ('weekly',  'Weekly'),
+        ('monthly', 'Monthly'),
+    ])
+    difficulty = forms.ChoiceField(required=False, choices=[
+        ('', 'All difficulties'),
+        ('easy',      'Easy'),
+        ('medium',    'Medium'),
+        ('hard',      'Hard'),
+        ('very_hard', 'Very Hard'),
+    ])
+    category = forms.ModelChoiceField(required=False, queryset=Category.objects.none(), empty_label='All categories')
+
+    def __init__(self, user, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields['category'].queryset = Category.objects.filter(user=user)
 
