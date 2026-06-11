@@ -45,8 +45,8 @@ A full-featured personal productivity system built with Django and Bootstrap 5.
 
 ```bash
 # 1. Clone the repository
-git clone https://github.com/YOUR_USERNAME/momentum.git
-cd momentum
+git clone https://github.com/mohammadjavadnemati/momentum-productivity
+cd momentum-productivity
 
 # 2. Create virtual environment
 python -m venv venv
